@@ -42,7 +42,7 @@ tools/make_images.py  아이콘·OG 이미지 생성
 python3 tests/run.py
 ```
 
-계산 엔진의 85개 단위 테스트를 실행합니다(의존성: `quickjs` 파이썬 패키지).
+계산 엔진의 89개 단위 테스트를 실행합니다(의존성: `quickjs` 파이썬 패키지).
 
 ## 저작권
 
