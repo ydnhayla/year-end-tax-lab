@@ -136,7 +136,7 @@
     var box = $('#ytl-result');
     box.innerHTML = '<div class="res-head"><p class="res-label">예상 결과</p><span class="res-tag">2026년 귀속</span></div>' +
       '<p class="res-big" style="color:var(--ink-3);font-size:26px">총급여를 입력해 주세요</p>' +
-      '<p class="res-sub">총급여만 넣어도 예상 결정세액과 공제 한도를 계산합니다. <b>예시로 채우기</b>를 누르면 연봉 5,000만원 직장인 기준으로 먼저 둘러볼 수 있습니다.</p>' +
+      '<p class="res-sub">총급여만 넣어도 예상 결정세액과 공제 한도를 계산합니다. <b>예시로 채우기</b>를 누르면 총급여 5,500만원·자녀 1명 기준으로 먼저 둘러볼 수 있습니다.</p>' +
       '<div class="res-divider"></div>' +
       '<p class="res-note">입력한 급여와 지출은 서버로 전송되지 않고 이 화면 안에서만 계산됩니다.</p>';
     $('#ytl-meter-card').hidden = true;
@@ -171,7 +171,7 @@
       head = est.determined;
       tag = '<span class="res-tag">예상 결정세액</span>';
       cls = '';
-      sub = '지방소득세 ' + money(est.local) + '를 더하면 총부담 ' + money(est.totalTax) + '입니다.';
+      sub = '지방소득세 ' + money(est.local) + ', 총부담은 ' + money(est.totalTax) + '입니다.';
       note = '<p class="res-sub">기납부세액을 넣으면 환급·추가납부액까지 계산합니다.</p>';
     }
 
@@ -288,6 +288,8 @@
   function calc() {
     var input = readInput();
     renderRentRate(input.gross);
+    var famWarn = document.getElementById('family-warn');
+    if (famWarn) famWarn.hidden = !(input.children > input.dependents - 1);
     if (input.gross <= 0) { renderEmpty(); return; }
     var est = C.estimate(input);
     renderResult(est);

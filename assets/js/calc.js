@@ -459,8 +459,11 @@
     var local = floorWon(determined * RULES.localRate);
     var totalTax = determined + local;
 
-    var diff = prepaid - determined;       /* 양수: 환급, 음수: 추가납부 */
-    var diffWithLocal = floorWon(prepaid - totalTax);
+    var diff = prepaid - determined;       /* 소득세 기준. 양수: 환급, 음수: 추가납부 */
+    /* 회사는 소득세의 10%를 지방소득세로 함께 뗐으므로, 환급·추가납부도 10%를 함께 계산합니다. */
+    var diffAbs = Math.abs(diff);
+    var diffLocal = diffAbs > 0 ? floorWon(diffAbs * RULES.localRate) : 0;
+    var diffWithLocal = diff === 0 ? 0 : (diff > 0 ? 1 : -1) * (diffAbs + diffLocal);
 
     var mr = marginalRate(taxBase);
 
@@ -509,7 +512,8 @@
     var tips = buildTips({
       gross: gross, margin: mr, card: card, pension: pension, insu: insu, med: med,
       edu: edu, don: don, rent: rent, specialSum: specialSum, standardApplied: standardApplied,
-      dependents: dependents, children: children, children9: children9, prepaid: prepaid, calcTax: calcTax
+      dependents: dependents, children: children, children9: children9, prepaid: prepaid, calcTax: calcTax,
+      headroom: Math.max(0, calcTax - creditsCapped)
     });
 
     return {
@@ -571,6 +575,8 @@
   function buildTips(c) {
     var tips = [];
     var afterTax = 1 + RULES.localRate; /* 세액공제는 지방소득세 10%까지 함께 줄어듭니다 */
+    var headroom = Math.max(0, num(c.headroom)); /* 결정세액이 0이 되면 더 줄어들 세금이 없습니다 */
+    var cap = function (g) { return Math.min(Math.max(0, g), headroom); };
     var gain;
 
     /* 1) 카드 문턱 미달 */
@@ -584,7 +590,7 @@
 
     /* 2) 카드 기본한도 여유 */
     if (c.card.thresholdMet && c.card.baseRemain > 0) {
-      gain = floorWon(c.card.baseRemain * c.margin * afterTax);
+      gain = cap(floorWon(c.card.baseRemain * c.margin * afterTax));
       tips.push({
         id: 'card-base', weight: 80, gain: gain,
         title: '카드 기본한도 ' + won(c.card.baseRemain) + ' 남았습니다',
@@ -596,7 +602,7 @@
     /* 3) 전통시장·대중교통 추가한도 — 신용·체크 사용분이 이미 다 차감된 경우에만 추가 결제가 40%로 인정됩니다 */
     var normalFilled = c.card.consumed.credit >= c.card.use.credit - 1 && c.card.consumed.debit >= c.card.use.debit - 1;
     if (c.card.extraRemain > 0 && c.card.excess > 0 && normalFilled) {
-      gain = floorWon(c.card.extraRemain * c.margin * afterTax);
+      gain = cap(floorWon(c.card.extraRemain * c.margin * afterTax));
       tips.push({
         id: 'card-extra', weight: 70, gain: gain,
         title: '전통시장·대중교통 한도 ' + won(c.card.extraRemain) + ' 남았습니다',
@@ -606,7 +612,7 @@
 
     /* 4) 연금계좌 */
     if (c.pension.remain > 0) {
-      gain = floorWon(c.pension.remain * c.pension.rate * afterTax);
+      gain = cap(floorWon(c.pension.remain * c.pension.rate * afterTax));
       tips.push({
         id: 'pension', weight: 95, gain: gain,
         title: '연금저축·IRP ' + won(c.pension.remain) + ' 더 넣을 수 있습니다',
@@ -654,7 +660,7 @@
 
     /* 7) 보장성보험 */
     if (c.insu.amount > 0 && c.insu.remain > 0) {
-      gain = floorWon(c.insu.remain * RULES.insurance.rate * afterTax);
+      gain = cap(floorWon(c.insu.remain * RULES.insurance.rate * afterTax));
       tips.push({
         id: 'insurance', weight: 35, gain: gain,
         title: '보장성보험료 ' + won(c.insu.remain) + ' 남았습니다',
@@ -683,7 +689,7 @@
     /* 10) 표준세액공제 */
     if (c.standardApplied && c.specialSum > 0) {
       tips.push({
-        id: 'standard', weight: 65, gain: floorWon(RULES.standardCredit * afterTax),
+        id: 'standard', weight: 65, gain: cap(floorWon((RULES.standardCredit - c.specialSum) * afterTax)),
         title: '표준세액공제 13만원이 더 큽니다',
         body: '지금 입력한 세액공제 합계(' + won(c.specialSum) + ')보다 표준세액공제 13만원이 큽니다. 특별세액공제를 포기하고 표준세액공제를 받는 편이 유리합니다.'
       });
@@ -701,7 +707,7 @@
     /* 12) 부양가족 */
     if (c.dependents <= 1) {
       tips.push({
-        id: 'dependents', weight: 55, gain: floorWon(RULES.personal.basic * c.margin * afterTax),
+        id: 'dependents', weight: 55, gain: cap(floorWon(RULES.personal.basic * c.margin * afterTax)),
         title: '부양가족 1명당 150만원 소득공제',
         body: '부모님·자녀를 기본공제 대상자로 올리면 1명당 150만원이 소득공제됩니다. 소득금액 100만원(총급여 500만원) 이하여야 하고, 형제자매 중 한 명만 올릴 수 있습니다.'
       });
@@ -722,6 +728,18 @@
       title: '12월 31일이 공제의 마지막 날입니다',
       body: '카드 사용·의료비·교육비·기부금·연금계좌 납입은 12월 31일까지의 지출로 정해집니다. 신용카드 결제일이 1월로 넘어가면 올해 사용액에서 빠집니다.'
     });
+
+    /* 결정세액이 이미 0원이면 더 줄어들 세금이 없으므로, 절세액 팁 대신 안내만 남깁니다. */
+    if (headroom <= 0) {
+      var zero = {
+        id: 'zero-tax', weight: 100, gain: 0,
+        title: '결정세액이 이미 0원입니다',
+        body: '공제를 더 챙겨도 돌려받을 세금은 늘지 않습니다. 회사가 뗀 기납부세액이 있다면 전액 환급되고, 없다면 환급액도 0원입니다. 내년을 위해 공제 항목은 그대로 챙겨 두세요.'
+      };
+      tips = [zero].concat(tips.filter(function (t) {
+        return t.id === 'prepaid' || t.id === 'deadline';
+      }));
+    }
 
     tips.sort(function (a, b) {
       if (b.gain !== a.gain) return b.gain - a.gain;

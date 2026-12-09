@@ -153,12 +153,12 @@
           </div>
 
           <div class="field">
-            <label for="prepaid">기납부세액 (회사가 뗀 소득세)</label>
+            <label for="prepaid">기납부세액 (소득세만)</label>
             <div class="unit-row">
               <input type="text" class="money has-unit" id="prepaid" inputmode="numeric" placeholder="예: 3,000,000" aria-describedby="prepaid-sub">
               <span class="unit">원</span>
             </div>
-            <span class="sub" id="prepaid-sub">1~11월 원천징수 소득세 누계에 12월 예상분을 더한 금액입니다. 넣으면 환급·추가납부까지 계산합니다.</span>
+            <span class="sub" id="prepaid-sub">1~11월 원천징수 소득세 누계에 12월 예상분을 더한 금액입니다. 지방소득세는 빼고 소득세만 넣으세요. 넣으면 환급·추가납부까지 계산합니다.</span>
           </div>
 
           <div class="row2">
@@ -195,6 +195,10 @@
               <span class="sub">1명당 100만원</span>
             </div>
           </div>
+
+          <p class="inline-note" id="family-warn" hidden style="margin:-4px 0 15px">
+            자녀 수가 부양가족 수보다 많습니다. 부양가족 수(본인 포함)에 자녀를 포함해 다시 입력해 주세요. 지금은 카드 한도와 자녀세액공제가 계산에서 빠집니다.
+          </p>
 
           <div class="field">
             <label for="disabled">장애인 부양가족 수</label>

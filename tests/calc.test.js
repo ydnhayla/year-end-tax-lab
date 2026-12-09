@@ -188,7 +188,11 @@ t('근로소득세액공제 66만', function () { eq(est.credits.employment.appl
 t('표준세액공제 13만 적용', function () { eq(est.credits.standardCredit, 130000); });
 t('결정세액 2,658,696원', function () { eq(est.determined, 2658696); });
 t('지방소득세 265,869원', function () { eq(est.local, 265869); });
-t('환급액(지방세 포함) 75,435원', function () { eq(est.diffWithLocal, 75435); });
+t('환급액(지방세 포함) 375,434원', function () { eq(est.diffWithLocal, 375434); });
+t('소득세 환급 341,304 + 지방소득세 34,130', function () {
+  eq(est.diff, 341304);
+  eq(est.diffWithLocal - est.diff, 34130);
+});
 t('총부담 2,924,565원', function () { eq(est.totalTax, 2924565); });
 
 console.log('\n[12] 전체 계산 (공제가 많은 경우)');
@@ -268,6 +272,13 @@ t('팁: 신용카드가 문턱을 다 차감하면 추가한도 팁을 내지 �
   var r = C.estimate({ gross: 55000000, dependents: 3, card: { credit: 14000000, debit: 4000000, market: 1000000 } });
   var has = r.tips.some(function (x) { return x.id === 'card-extra'; });
   eq(has, false);
+});
+t('팁: 남은 세금보다 큰 절세액을 약속하지 않는다', function () {
+  var r = C.estimate({ gross: 30000000, dependents: 1, pension: { savings: 6000000, irp: 3000000 } });
+  var remainTax = r.calcTax - r.credits.capped;
+  r.tips.forEach(function (x) {
+    assert.ok(x.gain <= remainTax, x.id + ' gain ' + x.gain + ' > remain ' + remainTax);
+  });
 });
 t('팁: 신용·체크가 모두 차감되면 추가한도 팁을 낸다', function () {
   var r = C.estimate({ gross: 50000000, dependents: 1, card: { credit: 2000000, debit: 1000000, market: 12000000, transit: 4000000 } });
