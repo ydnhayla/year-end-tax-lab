@@ -258,6 +258,22 @@ t('팁: 연금 한도 여유 안내가 포함', function () {
   var has = r.tips.some(function (x) { return x.id === 'pension'; });
   assert.ok(has, 'pension 팁 없음');
 });
+t('팁: 기부금은 절세액을 부풀리지 않는다', function () {
+  var r = C.estimate({ gross: 55000000, dependents: 3, donation: 300000 });
+  var d = r.tips.filter(function (x) { return x.id === 'donation'; })[0];
+  assert.ok(d, 'donation 팁 없음');
+  eq(d.gain, 0);
+});
+t('팁: 신용카드가 문턱을 다 차감하면 추가한도 팁을 내지 않는다', function () {
+  var r = C.estimate({ gross: 55000000, dependents: 3, card: { credit: 14000000, debit: 4000000, market: 1000000 } });
+  var has = r.tips.some(function (x) { return x.id === 'card-extra'; });
+  eq(has, false);
+});
+t('팁: 신용·체크가 모두 차감되면 추가한도 팁을 낸다', function () {
+  var r = C.estimate({ gross: 50000000, dependents: 1, card: { credit: 2000000, debit: 1000000, market: 12000000, transit: 4000000 } });
+  var has = r.tips.some(function (x) { return x.id === 'card-extra'; });
+  eq(has, true);
+});
 
 console.log('');
 console.log('통과 ' + pass + ' / 실패 ' + fail);

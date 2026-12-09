@@ -588,18 +588,19 @@
       tips.push({
         id: 'card-base', weight: 80, gain: gain,
         title: '카드 기본한도 ' + won(c.card.baseRemain) + ' 남았습니다',
-        body: '체크카드·현금영수증으로 약 ' + won(Math.ceil(c.card.baseRemain / RULES.card.rate.debit)) +
-          '을 더 쓰면 한도를 채웁니다. 소득공제가 늘어 세금이 약 ' + won(gain) + ' 줄어듭니다(지방소득세 포함).'
+        body: '쓸 돈이 남아 있다면 체크카드·현금영수증으로 약 ' + won(Math.ceil(c.card.baseRemain / RULES.card.rate.debit)) +
+          '을 결제할 때 한도가 채워집니다. 그만큼 소득공제가 늘어 세금이 최대 ' + won(gain) + ' 줄어듭니다(지방소득세 포함).'
       });
     }
 
-    /* 3) 전통시장·대중교통 추가한도 */
-    if (c.card.extraRemain > 0 && c.card.excess > 0) {
+    /* 3) 전통시장·대중교통 추가한도 — 신용·체크 사용분이 이미 다 차감된 경우에만 추가 결제가 40%로 인정됩니다 */
+    var normalFilled = c.card.consumed.credit >= c.card.use.credit - 1 && c.card.consumed.debit >= c.card.use.debit - 1;
+    if (c.card.extraRemain > 0 && c.card.excess > 0 && normalFilled) {
       gain = floorWon(c.card.extraRemain * c.margin * afterTax);
       tips.push({
         id: 'card-extra', weight: 70, gain: gain,
         title: '전통시장·대중교통 한도 ' + won(c.card.extraRemain) + ' 남았습니다',
-        body: '전통시장·대중교통은 40%로 공제됩니다. 12월 장보기·대중교통 이용분을 이 카드들로 결제하면 세금이 약 ' + won(gain) + ' 줄어듭니다.'
+        body: '전통시장·대중교통은 40%로 공제됩니다. 12월 장보기·대중교통 이용분을 이 카드들로 결제하면 세금이 최대 ' + won(gain) + ' 줄어듭니다.'
       });
     }
 
@@ -622,11 +623,10 @@
 
     /* 5) 월세 */
     if (c.rent.rent > 0 && c.rent.eligible && c.rent.remain > 0) {
-      gain = floorWon(c.rent.remain * c.rent.rate * afterTax);
       tips.push({
-        id: 'rent', weight: 60, gain: gain,
-        title: '월세 한도 ' + won(c.rent.remain) + ' 남았습니다',
-        body: '12월 월세까지 계좌이체로 납부하고 영수증을 챙기세요. 연 1,000만원 한도에서 ' + pct(c.rent.rate) + '%가 세액공제됩니다. 카드로 낸 월세는 카드 공제와 중복되지 않습니다.'
+        id: 'rent', weight: 60, gain: 0,
+        title: '월세 세액공제, 12월분까지 챙기세요',
+        body: '12월 월세까지 계좌이체로 납부하고 영수증을 남기세요. 연 1,000만원 한도에서 ' + pct(c.rent.rate) + '%가 세액공제됩니다(한도 ' + won(c.rent.remain) + ' 남음). 카드로 낸 월세는 카드 공제와 중복되지 않습니다.'
       });
     }
     if (c.rent.rent > 0 && !c.rent.eligible) {
@@ -645,9 +645,8 @@
         body: '총급여의 3%(' + won(c.med.threshold) + ')를 넘는 의료비만 공제됩니다. 12월에 예정된 진료·약값이 있다면 연내에 결제하세요. 실손보험금으로 돌려받은 금액은 빼야 합니다.'
       });
     } else if (c.med.total > 0 && c.med.generalRemain > 0 && c.med.excess > 0) {
-      gain = floorWon(c.med.generalRemain * RULES.medical.rate * afterTax);
       tips.push({
-        id: 'medical', weight: 45, gain: gain,
+        id: 'medical', weight: 45, gain: 0,
         title: '의료비 한도 ' + won(c.med.generalRemain) + ' 남았습니다',
         body: '일반 부양가족 의료비는 연 700만원까지 15% 공제됩니다. 한도를 넘긴 의료비는 공제되지 않으니, 배우자·자녀 몫을 누구에게 모을지 정하세요.'
       });
@@ -673,12 +672,11 @@
     }
 
     /* 9) 기부금 */
-    if (c.don.amount > 0 && c.don.remain > 0) {
-      gain = floorWon(c.don.remain * RULES.donation.rate * afterTax);
+    if (c.don.amount > 0) {
       tips.push({
-        id: 'donation', weight: 25, gain: gain,
-        title: '기부금 한도 ' + won(c.don.remain) + ' 남았습니다',
-        body: '12월 31일까지 기부해야 올해 공제됩니다. 기부금영수증을 받아 두고, 고향사랑기부금은 10만원까지 전액(지방소득세 포함) 공제됩니다.'
+        id: 'donation', weight: 55, gain: 0,
+        title: '기부금 영수증을 12월 31일까지',
+        body: '올해 기부한 금액은 15%(1,000만원 초과분 30%) 세액공제됩니다. 12월 31일까지 납부·영수증 발급을 마치세요. 세금을 아끼려고 기부액을 늘리는 것은 남는 장사가 아니니, 이미 정한 기부만 챙기면 됩니다.'
       });
     }
 
