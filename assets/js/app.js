@@ -399,7 +399,7 @@
       var box = document.getElementById('ytl-result');
       if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       var g = document.getElementById('gross');
-      if (g && !g.value) g.focus();
+      if (g && !g.value) toast('총급여를 입력하면 결과가 바로 계산됩니다.');
     });
     var btnCopy = document.getElementById('btn-copy');
     if (btnCopy) btnCopy.addEventListener('click', function () {
