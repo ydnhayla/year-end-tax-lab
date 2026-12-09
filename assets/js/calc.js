@@ -489,8 +489,10 @@
     if (insu.amount > 0) {
       limits.push({ key: 'insurance', label: '보장성보험료', used: insu.used, limit: insu.limit, hint: '연 100만원까지 12%' });
     }
-    if (med.total > 0) {
+    if (med.total > 0 && med.excess > 0) {
       limits.push({ key: 'medical', label: '의료비(일반 부양가족 한도)', used: med.generalUsed, limit: med.generalLimit, hint: '본인·6세 이하·65세 이상·장애인은 한도 없음' });
+    } else if (med.total > 0) {
+      limits.push({ key: 'medicalThreshold', label: '의료비 3% 문턱', used: med.total, limit: med.threshold, hint: '총급여의 3%를 넘어야 공제가 시작됩니다.' });
     }
     if (edu.pre > 0) {
       limits.push({ key: 'eduPre', label: '교육비(취학 전·초중고)', used: edu.preUsed, limit: edu.preLimit, hint: '1인당 연 300만원' });

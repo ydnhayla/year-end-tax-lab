@@ -192,8 +192,11 @@
       { k: '결정세액', v: money(est.determined), cls: 'em' },
       { k: '지방소득세 (10%)', v: money(est.local) },
       { k: '총부담', v: money(est.totalTax), total: true },
-      { k: '기납부세액', v: money(est.prepaid), minor: true }
-    ]);
+      { k: '기납부세액 (소득세)', v: money(est.prepaid), minor: true }
+    ].concat(hasPrepaid ? [
+      { k: (est.diff >= 0 ? '환급 ' : '추가납부 ') + '소득세', v: money(Math.abs(est.diff)), minor: true },
+      { k: (est.diff >= 0 ? '환급 ' : '추가납부 ') + '지방소득세', v: money(Math.abs(est.diffWithLocal) - Math.abs(est.diff)), minor: true }
+    ] : []));
 
     /* 실효·한계세율 */
     var effective = est.gross > 0 ? (est.totalTax / est.gross) * 100 : 0;
