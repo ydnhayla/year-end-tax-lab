@@ -394,6 +394,13 @@
     if (btnExample) btnExample.addEventListener('click', fillExample);
     var btnReset = document.getElementById('btn-reset');
     if (btnReset) btnReset.addEventListener('click', resetAll);
+    var btnJump = document.getElementById('btn-jump');
+    if (btnJump) btnJump.addEventListener('click', function () {
+      var box = document.getElementById('ytl-result');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      var g = document.getElementById('gross');
+      if (g && !g.value) g.focus();
+    });
     var btnCopy = document.getElementById('btn-copy');
     if (btnCopy) btnCopy.addEventListener('click', function () {
       var text = summaryText();

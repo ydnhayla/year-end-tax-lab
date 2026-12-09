@@ -22,7 +22,7 @@
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/css/style.css?v=5">
+<link rel="stylesheet" href="assets/css/style.css?v=6">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -379,9 +379,23 @@
 
           <div class="actions">
             <button type="button" class="btn btn-primary" id="btn-example">예시로 채우기</button>
+            <button type="button" class="btn btn-ghost" id="btn-jump">결과 보기 ↓</button>
             <button type="button" class="btn btn-ghost" id="btn-reset">초기화</button>
           </div>
         </form>
+
+        <section class="card" aria-labelledby="where-title">
+          <h2 id="where-title" style="font-size:17px">입력값, 어디서 찾나요</h2>
+          <p class="hint" style="margin-bottom:10px">없는 항목은 비워 두어도 계산됩니다. 12월에 확인할 수 있는 곳만 적었습니다.</p>
+          <dl class="kv">
+            <div class="kv-row"><dt>총급여·기납부세액</dt><dd>회사 원천징수영수증</dd></div>
+            <div class="kv-row"><dt>카드·현금영수증·의료비·교육비</dt><dd>홈택스 연말정산 간소화</dd></div>
+            <div class="kv-row"><dt>연금저축·IRP 납입액</dt><dd>금융사 앱 납입증명</dd></div>
+            <div class="kv-row"><dt>월세</dt><dd>임대차계약서·계좌이체 내역</dd></div>
+            <div class="kv-row"><dt>보장성보험료</dt><dd>보험사 납입증명서</dd></div>
+          </dl>
+          <p class="inline-note" style="margin-top:12px">간소화 자료는 보통 1월 중순에 열립니다. 12월에는 카드사·보험사 앱에서 올해 사용액을 먼저 확인해 두면 좋습니다.</p>
+        </section>
       </div>
 
       <!-- ================= 결과 ================= -->
@@ -612,7 +626,7 @@
   </div>
 </footer>
 
-<script src="assets/js/calc.js?v=5"></script>
-<script src="assets/js/app.js?v=5"></script>
+<script src="assets/js/calc.js?v=6"></script>
+<script src="assets/js/app.js?v=6"></script>
 </body>
 </html>
