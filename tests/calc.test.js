@@ -120,9 +120,13 @@ var pen1 = C.pensionCredit({ gross: 50000000, savings: 5000000, irp: 3000000 });
 t('총급여 5,000만 800만 납입 → 15% = 120만', function () {
   eq(pen1.used, 8000000); eq(pen1.credit, 1200000);
 });
-t('총급여 5,500만 초과 → 한도 700만·12%', function () {
+t('총급여 5,500만 초과 → 한도 900만·12%', function () {
   var r = C.pensionCredit({ gross: 60000000, savings: 6000000, irp: 5000000 });
-  eq(r.limit, 7000000); eq(r.used, 7000000); eq(r.credit, 840000);
+  eq(r.limit, 9000000); eq(r.used, 9000000); eq(r.credit, 1080000);
+});
+t('총급여 1억도 연금계좌 한도 900만', function () {
+  var r = C.pensionCredit({ gross: 100000000, savings: 6000000, irp: 4000000 });
+  eq(r.limit, 9000000); eq(r.used, 9000000); eq(r.credit, 1080000);
 });
 t('연금저축 단독 600만까지만 인정', function () {
   var r = C.pensionCredit({ gross: 50000000, savings: 8000000, irp: 0 });

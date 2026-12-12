@@ -47,8 +47,8 @@
     insurance: { rate: 0.12, limit: 1000000, disabledRate: 0.15, disabledLimit: 1000000 },
     donation: { rate: 0.15, highRate: 0.30, highFrom: 10000000, limitRate: 0.30, religionLimitRate: 0.10 },
     pension: {
-      limitLow: 9000000,     /* 총급여 5,500만원 이하: 연금저축+IRP 합계 900만원 */
-      limitHigh: 7000000,    /* 5,500만원 초과: 700만원 */
+      limitLow: 9000000,     /* 연금저축+IRP 합계 900만원 (2023년 귀속부터 소득 구분 없음) */
+      limitHigh: 9000000,    /* 총급여와 관계없이 900만원 */
       savingsCap: 6000000,   /* 연금저축 단독 600만원 */
       rateLow: 0.15,
       rateHigh: 0.12,
@@ -274,8 +274,8 @@
   }
 
   /**
-   * 연금계좌 세액공제: 연금저축 600만원 + IRP를 합쳐 900만원(총급여 5,500만 초과 700만원).
-   * 연금저축 단독으로는 600만원까지만 인정됩니다.
+   * 연금계좌 세액공제: 연금저축 600만원 + IRP를 합쳐 900만원(소득 구분 없음).
+   * 연금저축 단독으로는 600만원까지만 인정됩니다. 공제율만 총급여 5,500만원 기준으로 갈립니다.
    */
   function pensionCredit(o) {
     o = o || {};
